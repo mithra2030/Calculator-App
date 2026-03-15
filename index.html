@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Calculator</title>
+    <!-- Link to our CSS styling file -->
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="calculator-container">
+        <!-- The display screen where numbers show up -->
+        <!-- 'disabled' prevents the user from typing on their keyboard directly into the input for simplicity -->
+        <input type="text" id="display" disabled />
+        
+        <!-- The grid of buttons -->
+        <div class="buttons-grid">
+            <!-- onclick triggers a JavaScript function when clicked -->
+            <button class="btn clear" onclick="clearDisplay()">C</button>
+            <button class="btn operator" onclick="appendValue('/')">÷</button>
+            <button class="btn operator" onclick="appendValue('*')">×</button>
+            <button class="btn operator" onclick="deleteLast()">DEL</button>
+            
+            <button class="btn number" onclick="appendValue('7')">7</button>
+            <button class="btn number" onclick="appendValue('8')">8</button>
+            <button class="btn number" onclick="appendValue('9')">9</button>
+            <button class="btn operator" onclick="appendValue('-')">−</button>
+            
+            <button class="btn number" onclick="appendValue('4')">4</button>
+            <button class="btn number" onclick="appendValue('5')">5</button>
+            <button class="btn number" onclick="appendValue('6')">6</button>
+            <button class="btn operator" onclick="appendValue('+')">+</button>
+            
+            <button class="btn number" onclick="appendValue('1')">1</button>
+            <button class="btn number" onclick="appendValue('2')">2</button>
+            <button class="btn number" onclick="appendValue('3')">3</button>
+            
+            <!-- The equal button takes up 2 rows vertically -->
+            <button class="btn equal span-2-rows" onclick="calculateResult()">=</button>
+            
+            <!-- The zero button takes up 2 columns horizontally -->
+            <button class="btn number span-2-cols" onclick="appendValue('0')">0</button>
+            <button class="btn number" onclick="appendValue('.')">.</button>
+        </div>
+    </div>
+    
+    <!-- Link to our JavaScript logic file -->
+    <script src="script.js"></script>
+</body>
+</html>
