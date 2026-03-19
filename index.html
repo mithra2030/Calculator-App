@@ -1,51 +1,938 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Simple Calculator</title>
-    <!-- Link to our CSS styling file -->
-    <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A sleek, premium calculator app with dark/light mode, history, and keyboard support." />
+  <title>Calcify — Premium Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =============================================
+       DESIGN TOKENS & CSS VARIABLES
+    ============================================= */
+    :root {
+      --font: 'Outfit', sans-serif;
+
+      /* Dark theme */
+      --bg-dark:         #0d0d14;
+      --surface-dark:    rgba(255,255,255,0.05);
+      --surface-hover-dark: rgba(255,255,255,0.09);
+      --surface-active-dark: rgba(255,255,255,0.14);
+      --glass-border-dark: rgba(255,255,255,0.10);
+      --display-bg-dark: rgba(0,0,0,0.35);
+      --text-primary-dark: #f0f0f8;
+      --text-secondary-dark: rgba(240,240,248,0.5);
+      --accent-dark: #a78bfa;        /* violet */
+      --accent2-dark: #38bdf8;       /* sky */
+      --op-dark: rgba(167,139,250,0.18);
+      --op-hover-dark: rgba(167,139,250,0.30);
+      --equals-grad-dark: linear-gradient(135deg, #a78bfa, #38bdf8);
+      --shadow-dark: 0 32px 80px rgba(0,0,0,0.55);
+      --history-bg-dark: rgba(0,0,0,0.28);
+
+      /* Light theme */
+      --bg-light:         #eef2ff;
+      --surface-light:    rgba(255,255,255,0.65);
+      --surface-hover-light: rgba(255,255,255,0.85);
+      --surface-active-light: rgba(255,255,255,1);
+      --glass-border-light: rgba(160,160,220,0.25);
+      --display-bg-light: rgba(255,255,255,0.55);
+      --text-primary-light: #1a1a30;
+      --text-secondary-light: rgba(30,30,60,0.45);
+      --accent-light: #6d28d9;
+      --accent2-light: #0284c7;
+      --op-light: rgba(109,40,217,0.10);
+      --op-hover-light: rgba(109,40,217,0.20);
+      --equals-grad-light: linear-gradient(135deg, #6d28d9, #0284c7);
+      --shadow-light: 0 24px 60px rgba(100,80,200,0.18);
+      --history-bg-light: rgba(200,200,255,0.2);
+
+      /* Applied */
+      --bg:              var(--bg-dark);
+      --surface:         var(--surface-dark);
+      --surface-hover:   var(--surface-hover-dark);
+      --surface-active:  var(--surface-active-dark);
+      --glass-border:    var(--glass-border-dark);
+      --display-bg:      var(--display-bg-dark);
+      --text-primary:    var(--text-primary-dark);
+      --text-secondary:  var(--text-secondary-dark);
+      --accent:          var(--accent-dark);
+      --accent2:         var(--accent2-dark);
+      --op:              var(--op-dark);
+      --op-hover:        var(--op-hover-dark);
+      --equals-grad:     var(--equals-grad-dark);
+      --shadow:          var(--shadow-dark);
+      --history-bg:      var(--history-bg-dark);
+
+      --radius-card: 28px;
+      --radius-btn:  16px;
+      --radius-display: 18px;
+      --transition: 0.18s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    [data-theme="light"] {
+      --bg:              var(--bg-light);
+      --surface:         var(--surface-light);
+      --surface-hover:   var(--surface-hover-light);
+      --surface-active:  var(--surface-active-light);
+      --glass-border:    var(--glass-border-light);
+      --display-bg:      var(--display-bg-light);
+      --text-primary:    var(--text-primary-light);
+      --text-secondary:  var(--text-secondary-light);
+      --accent:          var(--accent-light);
+      --accent2:         var(--accent2-light);
+      --op:              var(--op-light);
+      --op-hover:        var(--op-hover-light);
+      --equals-grad:     var(--equals-grad-light);
+      --shadow:          var(--shadow-light);
+      --history-bg:      var(--history-bg-light);
+    }
+
+    /* =============================================
+       GLOBAL RESET & BASE
+    ============================================= */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      font-family: var(--font);
+      background: var(--bg);
+      transition: background var(--transition);
+      overflow: hidden;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    /* =============================================
+       ANIMATED BACKGROUND BLOBS
+    ============================================= */
+    .bg-blobs {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.45;
+      animation: float 12s ease-in-out infinite alternate;
+    }
+    [data-theme="dark"] .blob { opacity: 0.35; }
+    .blob-1 { width: 420px; height: 420px; background: #6d28d9; top: -120px; left: -80px; animation-delay: 0s; }
+    .blob-2 { width: 320px; height: 320px; background: #0284c7; bottom: -80px; right: -60px; animation-delay: -5s; }
+    .blob-3 { width: 240px; height: 240px; background: #db2777; top: 50%; left: 60%; animation-delay: -9s; }
+    @keyframes float {
+      from { transform: translate(0,0) scale(1); }
+      to   { transform: translate(30px, 20px) scale(1.08); }
+    }
+
+    /* =============================================
+       APP WRAPPER
+    ============================================= */
+    .app {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      max-width: 900px;
+      width: 100%;
+    }
+
+    /* =============================================
+       CALCULATOR CARD
+    ============================================= */
+    .calculator-card {
+      background: var(--surface);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-card);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      width: 340px;
+      flex-shrink: 0;
+      transition: box-shadow var(--transition);
+    }
+
+    /* =============================================
+       TOP BAR
+    ============================================= */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    .app-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 0.05em;
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Icon button base */
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition);
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .icon-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text-primary);
+      transform: scale(1.08);
+    }
+    .icon-btn:active { transform: scale(0.94); }
+    .icon-btn svg { width: 18px; height: 18px; }
+
+    /* =============================================
+       DISPLAY AREA
+    ============================================= */
+    .display {
+      background: var(--display-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-display);
+      padding: 18px 20px 14px;
+      margin-bottom: 20px;
+      min-height: 96px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      overflow: hidden;
+      position: relative;
+    }
+    .display-expression {
+      font-size: 14px;
+      color: var(--text-secondary);
+      text-align: right;
+      min-height: 20px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 4px;
+      font-weight: 400;
+      transition: color var(--transition);
+    }
+    .display-value {
+      font-size: 42px;
+      font-weight: 700;
+      color: var(--text-primary);
+      text-align: right;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1;
+      letter-spacing: -1px;
+      transition: font-size 0.15s ease, color var(--transition);
+    }
+    .display-value.shrink { font-size: 28px; }
+    .display-value.error  { color: #f87171; font-size: 24px; }
+
+    /* Pop animation on result */
+    @keyframes result-pop {
+      0%   { transform: scale(0.96); opacity: 0.6; }
+      60%  { transform: scale(1.04); }
+      100% { transform: scale(1);    opacity: 1; }
+    }
+    .display-value.pop { animation: result-pop 0.28s ease forwards; }
+
+    /* =============================================
+       BUTTON GRID
+    ============================================= */
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    /* ---- Base Button ---- */
+    .btn {
+      height: 68px;
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-btn);
+      background: var(--surface);
+      color: var(--text-primary);
+      font-family: var(--font);
+      font-size: 20px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      outline: none;
+      transition:
+        background var(--transition),
+        transform var(--transition),
+        box-shadow var(--transition),
+        color var(--transition);
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      position: relative;
+      overflow: hidden;
+    }
+    /* Ripple pseudo */
+    .btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(circle at center, rgba(255,255,255,0.18) 0%, transparent 70%);
+      opacity: 0;
+      transform: scale(0);
+      transition: transform 0.4s ease, opacity 0.4s ease;
+    }
+    .btn:active::after {
+      transform: scale(2.5);
+      opacity: 1;
+      transition: none;
+    }
+
+    .btn:hover {
+      background: var(--surface-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    }
+    .btn:active {
+      transform: scale(0.93);
+      box-shadow: none;
+    }
+
+    /* Operator buttons */
+    .btn.op {
+      background: var(--op);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .btn.op:hover { background: var(--op-hover); }
+
+    /* Function / special (C, ±, %) */
+    .btn.fn {
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 17px;
+    }
+    .btn.fn:hover { color: var(--text-primary); background: var(--surface-hover); }
+
+    /* Equals — gradient hero button */
+    .btn.eq {
+      background: var(--equals-grad);
+      color: #fff;
+      font-size: 24px;
+      font-weight: 700;
+      border: none;
+      box-shadow: 0 4px 22px rgba(109,40,217,0.35);
+    }
+    .btn.eq:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 30px rgba(109,40,217,0.45);
+    }
+    .btn.eq:active {
+      transform: scale(0.92);
+      box-shadow: 0 2px 12px rgba(109,40,217,0.3);
+    }
+
+    /* Zero button spans 2 columns */
+    .btn.zero { grid-column: span 2; justify-content: flex-start; padding-left: 26px; }
+
+    /* Active key highlight (keyboard) */
+    .btn.key-active {
+      background: var(--surface-active) !important;
+      transform: scale(0.93) !important;
+    }
+
+    /* =============================================
+       HISTORY PANEL
+    ============================================= */
+    .history-panel {
+      background: var(--surface);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-card);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      width: 260px;
+      display: flex;
+      flex-direction: column;
+      max-height: 540px;
+      transform: translateX(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      flex-shrink: 0;
+    }
+    .history-panel.open {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: auto;
+    }
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .history-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .history-clear-btn {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: var(--font);
+      transition: color var(--transition);
+    }
+    .history-clear-btn:hover { color: #f87171; }
+
+    .history-list {
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .history-list::-webkit-scrollbar { display: none; }
+
+    .history-item {
+      background: var(--history-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: background var(--transition), transform var(--transition);
+    }
+    .history-item:hover {
+      background: var(--surface-hover);
+      transform: translateX(3px);
+    }
+    .history-expr {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .history-result {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .history-empty {
+      color: var(--text-secondary);
+      font-size: 13px;
+      text-align: center;
+      margin-top: 30px;
+      line-height: 1.7;
+    }
+
+    /* =============================================
+       TOAST NOTIFICATION
+    ============================================= */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--surface);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(20px);
+      color: var(--text-primary);
+      border-radius: 30px;
+      padding: 10px 22px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      pointer-events: none;
+      z-index: 100;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* =============================================
+       RESPONSIVE
+    ============================================= */
+    @media (max-width: 680px) {
+      body { align-items: flex-end; padding: 0; overflow: auto; }
+      .app { flex-direction: column-reverse; align-items: center; }
+      .calculator-card { width: 100%; max-width: 420px; border-radius: 28px 28px 0 0; }
+      .history-panel { width: 100%; max-width: 420px; max-height: 220px; transform: none; opacity: 0; }
+      .history-panel.open { opacity: 1; }
+    }
+  </style>
 </head>
+
 <body>
-    <div class="calculator-container">
-        <!-- The display screen where numbers show up -->
-        <!-- 'disabled' prevents the user from typing on their keyboard directly into the input for simplicity -->
-        <input type="text" id="display" disabled />
-        
-        <!-- The grid of buttons -->
-        <div class="buttons-grid">
-            <!-- onclick triggers a JavaScript function when clicked -->
-            <button class="btn clear" onclick="clearDisplay()">C</button>
-            <button class="btn operator" onclick="appendValue('/')">÷</button>
-            <button class="btn operator" onclick="appendValue('*')">×</button>
-            <button class="btn operator" onclick="deleteLast()">DEL</button>
-            
-            <button class="btn number" onclick="appendValue('7')">7</button>
-            <button class="btn number" onclick="appendValue('8')">8</button>
-            <button class="btn number" onclick="appendValue('9')">9</button>
-            <button class="btn operator" onclick="appendValue('-')">−</button>
-            
-            <button class="btn number" onclick="appendValue('4')">4</button>
-            <button class="btn number" onclick="appendValue('5')">5</button>
-            <button class="btn number" onclick="appendValue('6')">6</button>
-            <button class="btn operator" onclick="appendValue('+')">+</button>
-            
-            <button class="btn number" onclick="appendValue('1')">1</button>
-            <button class="btn number" onclick="appendValue('2')">2</button>
-            <button class="btn number" onclick="appendValue('3')">3</button>
-            
-            <!-- The equal button takes up 2 rows vertically -->
-            <button class="btn equal span-2-rows" onclick="calculateResult()">=</button>
-            
-            <!-- The zero button takes up 2 columns horizontally -->
-            <button class="btn number span-2-cols" onclick="appendValue('0')">0</button>
-            <button class="btn number" onclick="appendValue('.')">.</button>
+  <!-- Decorative blobs -->
+  <div class="bg-blobs" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <!-- Main App -->
+  <div class="app" id="app">
+
+    <!-- ===== Calculator Card ===== -->
+    <div class="calculator-card" role="main" aria-label="Calculator">
+
+      <!-- Top bar -->
+      <div class="top-bar">
+        <span class="app-name">Calcify</span>
+        <div class="controls">
+          <!-- History toggle -->
+          <button class="icon-btn" id="btn-history" title="Toggle History" aria-label="Toggle history panel">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>
+            </svg>
+          </button>
+          <!-- Theme toggle -->
+          <button class="icon-btn" id="btn-theme" title="Toggle Theme" aria-label="Toggle dark/light mode">
+            <!-- Moon icon (shown in dark mode) -->
+            <svg id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <!-- Sun icon (shown in light mode) -->
+            <svg id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+              <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+              <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+            </svg>
+          </button>
         </div>
-    </div>
-    
-    <!-- Link to our JavaScript logic file -->
-    <script src="script.js"></script>
+      </div>
+
+      <!-- Display -->
+      <div class="display" role="status" aria-live="polite">
+        <div class="display-expression" id="display-expr" aria-label="Expression"></div>
+        <div class="display-value"       id="display-val"  aria-label="Current value">0</div>
+      </div>
+
+      <!-- Button Grid -->
+      <div class="btn-grid" id="btn-grid" role="group" aria-label="Calculator buttons">
+
+        <!-- Row 1: C  ⌫  %  ÷ -->
+        <button class="btn fn" data-action="clear"   id="key-C"    aria-label="Clear">C</button>
+        <button class="btn fn" data-action="delete"  id="key-del"  aria-label="Delete">⌫</button>
+        <button class="btn fn" data-action="percent" id="key-pct"  aria-label="Percent">%</button>
+        <button class="btn op" data-action="op" data-value="÷"     id="key-div" aria-label="Divide">÷</button>
+
+        <!-- Row 2: 7  8  9  × -->
+        <button class="btn"    data-action="digit" data-value="7" id="key-7">7</button>
+        <button class="btn"    data-action="digit" data-value="8" id="key-8">8</button>
+        <button class="btn"    data-action="digit" data-value="9" id="key-9">9</button>
+        <button class="btn op" data-action="op"   data-value="×" id="key-mul" aria-label="Multiply">×</button>
+
+        <!-- Row 3: 4  5  6  − -->
+        <button class="btn"    data-action="digit" data-value="4" id="key-4">4</button>
+        <button class="btn"    data-action="digit" data-value="5" id="key-5">5</button>
+        <button class="btn"    data-action="digit" data-value="6" id="key-6">6</button>
+        <button class="btn op" data-action="op"   data-value="−" id="key-sub" aria-label="Subtract">−</button>
+
+        <!-- Row 4: 1  2  3  + -->
+        <button class="btn"    data-action="digit" data-value="1" id="key-1">1</button>
+        <button class="btn"    data-action="digit" data-value="2" id="key-2">2</button>
+        <button class="btn"    data-action="digit" data-value="3" id="key-3">3</button>
+        <button class="btn op" data-action="op"   data-value="+" id="key-add" aria-label="Add">+</button>
+
+        <!-- Row 5: 0 (wide)  .  = -->
+        <button class="btn zero" data-action="digit" data-value="0" id="key-0">0</button>
+        <button class="btn"      data-action="dot"                   id="key-dot" aria-label="Decimal point">.</button>
+        <button class="btn eq"   data-action="equals"                id="key-eq"  aria-label="Equals">=</button>
+      </div>
+
+    </div><!-- /calculator-card -->
+
+    <!-- ===== History Panel ===== -->
+    <aside class="history-panel" id="history-panel" aria-label="Calculation history">
+      <div class="history-header">
+        <span class="history-title">History</span>
+        <button class="history-clear-btn" id="btn-clear-history">Clear all</button>
+      </div>
+      <div class="history-list" id="history-list">
+        <p class="history-empty">No calculations yet.<br/>Your history will appear here.</p>
+      </div>
+    </aside>
+
+  </div><!-- /app -->
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="alert" aria-live="assertive"></div>
+
+  <!-- =============================================
+       JAVASCRIPT — Calculator Logic
+  ============================================= -->
+  <script>
+  (function () {
+    'use strict';
+
+    /* ---- State ---- */
+    const state = {
+      current:   '0',    // number being entered
+      operator:  null,   // pending operator symbol
+      previous:  null,   // left operand (string)
+      expression: '',    // display expression
+      justEvaled: false  // did we just press "="?
+    };
+
+    let history    = JSON.parse(localStorage.getItem('calcify-history') || '[]');
+    let historyOpen = false;
+    let isDark     = (localStorage.getItem('calcify-theme') || 'dark') === 'dark';
+
+    /* ---- DOM refs ---- */
+    const $expr        = document.getElementById('display-expr');
+    const $val         = document.getElementById('display-val');
+    const $histPanel   = document.getElementById('history-panel');
+    const $histList    = document.getElementById('history-list');
+    const $btnHistory  = document.getElementById('btn-history');
+    const $btnTheme    = document.getElementById('btn-theme');
+    const $btnClearH   = document.getElementById('btn-clear-history');
+    const $toast       = document.getElementById('toast');
+    const $iconMoon    = document.getElementById('icon-moon');
+    const $iconSun     = document.getElementById('icon-sun');
+
+    /* ---- Theme ---- */
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      $iconMoon.style.display = isDark ? 'block' : 'none';
+      $iconSun.style.display  = isDark ? 'none'  : 'block';
+      localStorage.setItem('calcify-theme', isDark ? 'dark' : 'light');
+    }
+    applyTheme();
+
+    $btnTheme.addEventListener('click', () => {
+      isDark = !isDark;
+      applyTheme();
+    });
+
+    /* ---- History Panel ---- */
+    function toggleHistory() {
+      historyOpen = !historyOpen;
+      $histPanel.classList.toggle('open', historyOpen);
+    }
+    $btnHistory.addEventListener('click', toggleHistory);
+
+    function renderHistory() {
+      if (history.length === 0) {
+        $histList.innerHTML = '<p class="history-empty">No calculations yet.<br/>Your history will appear here.</p>';
+        return;
+      }
+      $histList.innerHTML = history.slice().reverse().map((h, i) => `
+        <div class="history-item" data-idx="${history.length - 1 - i}" role="button" tabindex="0" aria-label="Recall ${h.result}">
+          <div class="history-expr">${escapeHtml(h.expression)}</div>
+          <div class="history-result">${escapeHtml(h.result)}</div>
+        </div>
+      `).join('');
+
+      $histList.querySelectorAll('.history-item').forEach(el => {
+        el.addEventListener('click', () => {
+          const idx = parseInt(el.dataset.idx, 10);
+          recallHistory(history[idx]);
+        });
+        el.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            const idx = parseInt(el.dataset.idx, 10);
+            recallHistory(history[idx]);
+          }
+        });
+      });
+    }
+
+    function recallHistory(item) {
+      state.current    = item.result;
+      state.operator   = null;
+      state.previous   = null;
+      state.expression = item.expression;
+      state.justEvaled = true;
+      updateDisplay();
+      showToast('Recalled from history');
+    }
+
+    function saveHistory(expr, result) {
+      history.push({ expression: expr, result });
+      if (history.length > 50) history.shift();
+      localStorage.setItem('calcify-history', JSON.stringify(history));
+      renderHistory();
+    }
+
+    $btnClearH.addEventListener('click', () => {
+      history = [];
+      localStorage.removeItem('calcify-history');
+      renderHistory();
+    });
+
+    renderHistory();
+
+    /* ---- Display ---- */
+    function updateDisplay(pop = false) {
+      $expr.textContent = state.expression;
+
+      const v = state.current;
+      $val.textContent = v;
+      $val.classList.toggle('shrink', v.length > 11);
+      $val.classList.remove('pop', 'error');
+
+      if (pop) {
+        // Force reflow for animation restart
+        void $val.offsetWidth;
+        $val.classList.add('pop');
+      }
+    }
+
+    function showError(msg) {
+      $val.textContent = msg;
+      $val.classList.add('error');
+      $val.classList.remove('shrink');
+    }
+
+    /* ---- Toast ---- */
+    let toastTimer;
+    function showToast(msg) {
+      clearTimeout(toastTimer);
+      $toast.textContent = msg;
+      $toast.classList.add('show');
+      toastTimer = setTimeout(() => $toast.classList.remove('show'), 2200);
+    }
+
+    /* ---- Helpers ---- */
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+        .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function formatNumber(n) {
+      if (!isFinite(n)) return n.toString();
+      // Show up to 10 sig figs, strip trailing zeros
+      let s = parseFloat(n.toPrecision(10)).toString();
+      return s;
+    }
+
+    /* Map display symbols to JS operators */
+    const opMap = { '÷': '/', '×': '*', '−': '-', '+': '+' };
+
+    function evaluate(a, op, b) {
+      const fa = parseFloat(a);
+      const fb = parseFloat(b);
+      switch(op) {
+        case '÷': return fb === 0 ? null : fa / fb;
+        case '×': return fa * fb;
+        case '−': return fa - fb;
+        case '+': return fa + fb;
+        default:  return fb;
+      }
+    }
+
+    /* ---- Calculator Actions ---- */
+    function inputDigit(d) {
+      if (state.justEvaled || state._awaitingNextOperand) {
+        state.current = d;
+        state.justEvaled = false;
+        state._awaitingNextOperand = false;
+      } else if (state.current === '0') {
+        state.current = d;
+      } else if (state.current.length < 16) {
+        state.current += d;
+      }
+      updateDisplay();
+    }
+
+    function inputDot() {
+      if (state.justEvaled || state._awaitingNextOperand) {
+        state.current = '0.';
+        state.justEvaled = false;
+        state._awaitingNextOperand = false;
+      } else if (!state.current.includes('.')) {
+        state.current += '.';
+      }
+      updateDisplay();
+    }
+
+    function inputOperator(op) {
+      if (state.justEvaled) {
+        state.expression = state.current + ' ' + op + ' ';
+        state.justEvaled = false;
+      } else {
+        state.expression += state.current + ' ' + op + ' ';
+      }
+      state._awaitingNextOperand = true;
+      updateDisplay();
+    }
+
+    function performEquals() {
+      if (state.expression === '' && !state.justEvaled === false) return; // nothing to do
+
+      let fullExpr = state.expression + state.current;
+      
+      // Handle BODMAS
+      // Replace visual symbols for calculation
+      let calcExpr = fullExpr.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+      
+      try {
+        // Simple evaluator for math expression string
+        const result = Function('"use strict";return (' + calcExpr + ')')();
+        
+        if (!isFinite(result)) {
+          showError('Error');
+          return;
+        }
+
+        const formatted = formatNumber(result);
+        saveHistory(fullExpr + ' =', formatted);
+
+        state.expression = fullExpr + ' =';
+        state.current    = formatted;
+        state.justEvaled = true;
+        state._awaitingNextOperand = false;
+
+        updateDisplay(true);
+      } catch (e) {
+        showError('Error');
+      }
+    }
+
+    function clearAll() {
+      state.current    = '0';
+      state.operator   = null;
+      state.previous   = null;
+      state.expression = '';
+      state.justEvaled = false;
+      state._awaitingOperand = false;
+      $val.classList.remove('error');
+      updateDisplay();
+    }
+
+    function deleteLast() {
+      if (state.justEvaled) {
+        clearAll(); return;
+      }
+      if (state.current.length <= 1) {
+        state.current = '0';
+      } else {
+        state.current = state.current.slice(0, -1);
+      }
+      updateDisplay();
+    }
+
+    function percent() {
+      const n = parseFloat(state.current);
+      if (isNaN(n)) return;
+      state.current = formatNumber(n / 100);
+      updateDisplay();
+    }
+
+    /* ---- Button Clicks ---- */
+    document.getElementById('btn-grid').addEventListener('click', e => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+
+      const action = btn.dataset.action;
+      const value  = btn.dataset.value;
+
+      switch(action) {
+        case 'digit':   inputDigit(value); break;
+        case 'dot':     inputDot();        break;
+        case 'op':      inputOperator(value);  break;
+        case 'equals':  performEquals();       break;
+        case 'clear':   clearAll();            break;
+        case 'delete':  deleteLast();          break;
+        case 'percent': percent();             break;
+      }
+    });
+
+    /* ---- Keyboard Support ---- */
+    const keyMap = {
+      '0':'key-0','1':'key-1','2':'key-2','3':'key-3','4':'key-4',
+      '5':'key-5','6':'key-6','7':'key-7','8':'key-8','9':'key-9',
+      '.':'key-dot',',':'key-dot',
+      'Enter':'key-eq','=':'key-eq',
+      '+':'key-add','-':'key-sub','*':'key-mul','/':'key-div',
+      'Backspace':'key-del', 'Escape':'key-C', 'Delete':'key-C',
+      '%':'key-pct'
+    };
+
+    const keyActionMap = {
+      '0':()=>inputDigit('0'), '1':()=>inputDigit('1'), '2':()=>inputDigit('2'),
+      '3':()=>inputDigit('3'), '4':()=>inputDigit('4'), '5':()=>inputDigit('5'),
+      '6':()=>inputDigit('6'), '7':()=>inputDigit('7'), '8':()=>inputDigit('8'),
+      '9':()=>inputDigit('9'), '.':inputDot, ',':inputDot,
+      'Enter': performEquals, '=': performEquals,
+      '+':()=>inputOperator('+'), '-':()=>inputOperator('−'),
+      '*':()=>inputOperator('×'), '/':()=>inputOperator('÷'),
+      'Backspace': deleteLast,
+      'Escape':    clearAll,
+      'Delete':    clearAll,
+      '%':         percent,
+    };
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'h' || e.key === 'H') { toggleHistory(); return; }
+      if (e.key === 't' || e.key === 'T') { isDark = !isDark; applyTheme(); return; }
+
+      const action = keyActionMap[e.key];
+      if (!action) return;
+      e.preventDefault();
+
+      action();
+
+      // Visual press feedback on button
+      const btnId = keyMap[e.key];
+      if (btnId) {
+        const el = document.getElementById(btnId);
+        if (el) {
+          el.classList.add('key-active');
+          setTimeout(() => el.classList.remove('key-active'), 150);
+        }
+      }
+    });
+
+    /* ---- Initial render ---- */
+    updateDisplay();
+
+  })();
+  </script>
 </body>
 </html>
